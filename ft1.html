@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Oficina Mecânica - Sistema Completo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Fonte moderna para visual profissional -->
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+  <style>
+    /* -------------------------------------------------------------------
+      RESET/BASICS
+      ------------------------------------------------------------------- */
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: #eef3fc;
+      color: #222;
+    }
+    /* -------------------------------------------------------------------
+      CONTAINER CENTRAL
+      ------------------------------------------------------------------- */
+    .container {
+      max-width: 900px;
+      margin: 28px auto 38px auto;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 18px #2451e015;
+      padding: 24px 3vw 42px 3vw;
+    }
+    h1 {
+      color: #2451e0;
+      font-size: 2em;
+      margin: 0 0 18px 0;
+      text-align: center;
+      text-shadow: 0 2px 8px #2451e022;
+      letter-spacing: 1.5px;
+    }
+    /* -------------------------------------------------------------------
+      ERRO E OK MENSAGENS
+      ------------------------------------------------------------------- */
+    .erro-msg, .ok-msg {
+      border-radius: 9px;
+      font-weight: bold;
+      padding: 9px 22px;
+      margin-bottom: 14px;
+      text-align: center;
+      font-size: 1.03em;
+      max-width: 420px;
+      margin-left: auto; margin-right: auto;
+      animation: erroPulse 0.42s;
+    }
+    .erro-msg { background: #ffeaea; color: #b81f2e; border: 1.5px solid #b81f2e;}
+    .ok-msg { background: #eaffea; color: #1bbb7b; border: 1.5px solid #1bbb7b;}
+    @keyframes erroPulse {
+      0% { opacity: 0; transform: scale(0.85);}
+      70% { opacity: 1; transform: scale(1.04);}
+      100% { opacity: 1; transform: scale(1);}
+    }
+    /* -------------------------------------------------------------------
+      TOPO - MENUS E USUÁRIO
+      ------------------------------------------------------------------- */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; gap: 18px;
+    }
+    .menu-bar { display: flex; gap: 10px; }
+    .menu-bar button, .user-bar button {
+      font-family: inherit; font-weight: bold; font-size: 1em;
+      background: linear-gradient(90deg, #2451e0 60%, #46e9a6 100%);
+      color: #fff; padding: 8px 22px; border: none; border-radius: 8px; cursor: pointer;
+      box-shadow: 0 1px 6px #2451e022;
+      transition: background 0.14s, transform 0.12s, color 0.14s;
+      outline: none;
+    }
+    .menu-bar button.selected {
+      background: #fff; color: #2451e0; border: 1.5px solid #2451e0;
+      box-shadow: 0 2px 12px #2451e013;
+      transform: scale(1.06);
+    }
+    .user-bar { display: flex; align-items: center; gap: 10px;}
+    .user-bar span { font-weight: bold; color: #2451e0;}
+    /* -------------------------------------------------------------------
+      LOGIN/CADASTRO
+      ------------------------------------------------------------------- */
+    .login-panel {
+      background: #f7fcff; border-radius: 11px;
+      padding: 22px 16px 12px 16px; margin: 28px auto;
+      max-width: 370px; box-shadow: 0 1px 9px #2451e013;
+    }
+    .login-panel input {
+      width: 97%; padding: 11px; margin-bottom: 12px;
+      border-radius: 6px; border: 1.2px solid #e2e2e9;
+      font-size: 1em;
+    }
+    .login-panel label {
+      font-size: 1.04em; color: #2451e0; font-weight: bold;
+    }
+    /* -------------------------------------------------------------------
+      BOTÃO PRINCIPAL
+      ------------------------------------------------------------------- */
+    .btn {
+      background: #2451e0; color: #fff; border: none; border-radius: 8px;
+      padding: 11px 32px; font-size: 1.04em; font-weight: bold; cursor: pointer;
+      box-shadow: 0 1px 7px #2451e022;
+      transition: background 0.13s;
+      margin: 8px 0;
+      display: inline-block;
+    }
+    .btn:hover { background: #46e9a6;}
+    /* -------------------------------------------------------------------
+      CARRINHO: GRID VISUAL
+      ------------------------------------------------------------------- */
+    .card-painel {
+      background: #f7fcff; border-radius: 12px; padding: 15px 2vw; margin-bottom: 20px; box-shadow: 0 1px 7px #2451e013;
+    }
+    .produtos-carrinho-grid table {
+      width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 10px; font-size: 1.03em;
+    }
+    .produtos-carrinho-grid th, .produtos-carrinho-grid td {
+      border: 1px solid #dde7f6; padding: 9px 4px; text-align: center;
+    }
+    .produtos-carrinho-grid th { background: #e3ecff; color: #2451e0; font-size:1em;}
+    .produtos-carrinho-grid input[type="number"] {
+      width: 58px; border: 1px solid #bcd4fb; border-radius: 6px; padding: 4px 6px; font-size: 1em;
+    }
+    .produtos-carrinho-grid .subtotal { font-weight:bold; color:#1bbb7b;}
+    .produtos-carrinho-grid .total-geral { text-align: right; font-size: 1.12em; font-weight: bold; color: #2451e0; margin-top: 8px;}
+    /* -------------------------------------------------------------------
+      FINALIZAÇÃO DA COMPRA
+      ------------------------------------------------------------------- */
+    .finalizar-panel input, .finalizar-panel textarea, .finalizar-panel select {
+      width: 97%; margin: 9px 0; padding: 10px; font-size: 1em; border-radius: 7px; border: 1px solid #e2e2e9;
+    }
+    .finalizar-panel label { font-size:1em; color: #2451e0; font-weight: bold;}
+    .finalizar-panel { background: #f7fcff; border-radius: 11px; padding: 16px 2vw; margin-bottom: 16px;}
+    .finalizar-panel .extra-list {color:#1bbb7b;margin-bottom:6px;}
+    /* -------------------------------------------------------------------
+      MINHAS COMPRAS / ADMIN
+      ------------------------------------------------------------------- */
+    .painel-minhas-compras, .admin-panel {
+      background: #f7fcff; border-radius: 10px; padding:15px 2vw; margin:17px 0 0 0; font-size:1.04em;
+      box-shadow: 0 1px 9px #2451e018;
+    }
+    .painel-minhas-compras .total-gasto, .admin-panel .total-ganhos {
+      color: #2451e0; font-weight:bold; font-size:1.15em; margin-bottom:10px;text-align:right;
+    }
+    .painel-minhas-compras .compra-card {
+      background: #fff; border-radius: 8px; box-shadow:0 0 10px #2451e010;
+      margin-bottom:14px; padding:10px 2vw 10px 2vw;
+    }
+    .painel-minhas-compras .compra-card h3 {
+      margin:0 0 7px 0; color: #2451e0; font-size:1.04em;
+    }
+    .painel-minhas-compras table { width:100%; font-size:0.97em; margin-bottom: 5px;}
+    .painel-minhas-compras th, .painel-minhas-compras td { padding: 5px 4px; border-bottom: 1px solid #eee;}
+    .painel-minhas-compras th { background: #e3ecff;}
+    .admin-panel table { width:100%; font-size:1em;}
+    .admin-panel th, .admin-panel td { padding: 7px 6px; border-bottom: 1px solid #eee;}
+    .admin-panel th { background: #e3ecff;}
+    .admin-panel .total-ganhos { color: #1bbb7b; font-weight:bold; font-size:1.13em; text-align:right; margin-top:8px;}
+    @media (max-width: 900px) {
+      .container {padding:7px 2vw;}
+      .admin-panel, .card-painel, .finalizar-panel, .painel-minhas-compras {padding:11px 2vw;}
+    }
+  </style>
+</head>
+<body>
+<!-- 
+  ================================
+  CONTAINER PRINCIPAL
+  ================================
+-->
+<div class="container">
+  <!-- Topo - menus e usuário -->
+  <div class="top-bar">
+    <div class="menu-bar" id="menuBar"></div>
+    <div class="user-bar" id="userBar"></div>
+  </div>
+  <h1>Oficina Mecânica</h1>
+  <div id="erroMsgBox"></div>
+  <div id="areaConteudo"></div>
+</div>
+<script>
+// ================================
+// DADOS INICIAIS E ESTADO
+// ================================
+
+/**
+ * Array de produtos fixos.
+ */
+const produtos = [
+  { nome: "Chave de Fenda", preco: 300 },
+  { nome: "Chave de Roda", preco: 350 },
+  { nome: "Chave Inglesa", preco: 400 },
+  { nome: "Kit Conserto de Pneus", preco: 300 },
+  { nome: "Kit de Reparo Elétrico", preco: 300 },
+  { nome: "Bateria de Carros", preco: 400 },
+  { nome: "Bateria de Caminhão", preco: 500 },
+  { nome: "Radiador", preco: 600 },
+  { nome: "Vela de Ignição", preco: 300 },
+  { nome: "Rodas em geral", preco: 600 }
+];
+
+/**
+ * Busca ou inicia usuários e compras.
+ * O admin padrão é 'heitor' senha '4448h4448h'
+ */
+let users = JSON.parse(localStorage.getItem("users_v3")) || [
+  {nome:"Admin", usuario:"admin", senha:"1234", admin:true},
+  {nome:"Heitor", usuario:"heitor", senha:"4448h4448h", admin:true}
+];
+let compras = JSON.parse(localStorage.getItem("compras_v3")) || [];
+let usuarioLogado = null;
+
+// Estado das telas, carrinho e finalização
+let abaAtual = "carrinho"; // carrinho, finalizar, minhas, admin, usuarios
+let carrinho = produtos.map(()=>0);
+let finalizar = {telefone:"", nick:"", descricao:"", prazo:"", extras:[]};
+let erro = "", ok = "";
+
+// ================================
+// FUNÇÕES DE TOPO, MENU E USUÁRIO
+// ================================
+/**
+ * Renderiza o menu superior e barra do usuário.
+ */
+function renderMenu() {
+  const menuBar = document.getElementById("menuBar");
+  menuBar.innerHTML = "";
+  [
+    {id:"carrinho", label:"Novo Pedido"},
+    {id:"minhas", label:"Minhas Compras"},
+    ...(usuarioLogado&&usuarioLogado.admin?[{id:"admin",label:"Painel Admin"},{id:"usuarios",label:"Usuários"}]:[])
+  ].forEach(aba=>{
+    let btn = document.createElement("button");
+    btn.textContent = aba.label;
+    btn.className = abaAtual===aba.id ? "selected" : "";
+    btn.onclick = ()=>{abaAtual=aba.id; erro="";ok="";renderAba();}
+    menuBar.appendChild(btn);
+  });
+  // User bar
+  const userBar = document.getElementById("userBar");
+  if(usuarioLogado){
+    userBar.innerHTML = `<span>${usuarioLogado.admin?"Admin:":"Usuário:"} ${usuarioLogado.nome}</span>
+      <button onclick="logout()">Sair</button>`;
+  } else {
+    userBar.innerHTML = `<button onclick="abaAtual='login';renderAba()">Entrar/Cadastrar</button>`;
+  }
+}
+
+// ================================
+// ÁREA PRINCIPAL - CADA ABA
+// ================================
+/**
+ * Renderiza a área central, mudando conforme abaAtual.
+ */
+function renderAba() {
+  let html = "";
+  // LOGIN/CADASTRO
+  if(abaAtual==="login") {
+    html += `
+    <div class="login-panel">
+      <form onsubmit="loginCadastro(event)">
+        <label>Usuário</label>
+        <input id="loginUsuario" autofocus required autocomplete="username">
+        <label>Senha</label>
+        <input id="loginSenha" type="password" required autocomplete="current-password">
+        <button class="btn" type="submit">Entrar / Cadastrar</button>
+      </form>
+      ${erro?`<div class="erro-msg">${erro}</div>`:""}
+    </div>`;
+  }
+  // CARRINHO DE COMPRAS
+  if(abaAtual==="carrinho") {
+    html += `<div class="card-painel">
+      <h2 style="font-size:1.17em; color:#2451e0; text-align:center;">Monte seu Pedido</h2>
+      <form onsubmit="return false;">
+      <div class="produtos-carrinho-grid">
+        <table>
+          <tr><th>Produto</th><th>Preço</th><th>Qtd</th><th>Subtotal</th></tr>
+          ${
+            produtos.map((p,i)=>`
+            <tr>
+              <td>${p.nome}</td>
+              <td>R$ ${Number(p.preco).toFixed(2)}</td>
+              <td><input type="number" min="0" value="${carrinho[i]}" style="width:58px" onchange="mudaQtd(${i},this.value)" /></td>
+              <td class="subtotal">R$ ${(carrinho[i]*p.preco).toFixed(2)}</td>
+            </tr>
+            `).join("")
+          }
+        </table>
+        <div class="total-geral">Total: R$ ${carrinho.reduce((s,q,i)=>s+q*produtos[i].preco,0).toFixed(2)}</div>
+      </div>
+      <button class="btn" style="width:100%;" onclick="gotoFinalizar()">Finalizar Pedido</button>
+      </form>
+    </div>`;
+    ok && (html += `<div class="ok-msg">${ok}</div>`);
+  }
+  // FINALIZAR PEDIDO
+  if(abaAtual==="finalizar") {
+    html += `
+    <div class="finalizar-panel">
+      <form onsubmit="finalizaPedido(event)">
+        <label>Telefone (obrigatório):</label>
+        <input id="finalTel" maxlength="13" placeholder="27-99999-9999" value="${finalizar.telefone||""}" required oninput="maskTelefone(this)">
+        <label>Nick do jogo (obrigatório):</label>
+        <input id="finalNick" maxlength="30" required value="${finalizar.nick||""}">
+        <label>Prazo para entrega (opcional):</label>
+        <input id="finalPrazo" type="date" value="${finalizar.prazo||""}">
+        <label>Descrição do pedido (opcional):</label>
+        <textarea id="finalDesc" maxlength="160">${finalizar.descricao||""}</textarea>
+        <label>Custos extras (opcional):</label>
+        <div style="display:flex;gap:7px;">
+          <input id="extraNome" placeholder="Nome" style="width:90px;">
+          <input id="extraValor" type="number" step="0.01" placeholder="Valor" style="width:70px;">
+          <button class="btn" type="button" style="padding:6px 13px;" onclick="addExtra()">+</button>
+        </div>
+        <div class="extra-list" id="finalExtraList"></div>
+        <div class="total-geral" id="final_total">Total: R$ 0.00</div>
+        <button class="btn" style="width:100%;margin-top:8px;" type="submit">Confirmar Pedido</button>
+        <button class="btn" style="width:100%;background:#888;margin-top:6px;" type="button" onclick="abaAtual='carrinho';renderAba()">Voltar</button>
+      </form>
+      ${erro?`<div class="erro-msg">${erro}</div>`:""}
+    </div>
+    `;
+    setTimeout(atualizaFinalTotal,10);
+  }
+  // MINHAS COMPRAS
+  if(abaAtual==="minhas") {
+    let minhas = usuarioLogado ? compras.filter(c=>c.usuario===usuarioLogado.usuario) : [];
+    let soma = minhas.reduce((t,c)=>t+(c.total||0),0);
+    html += `<div class="painel-minhas-compras">
+      <div class="total-gasto">Total gasto: R$ ${soma.toFixed(2)}</div>
+      ${
+        minhas.length?minhas.map((c,i)=>`
+          <div class="compra-card">
+            <h3>Compra #${i+1} - ${c.data?formatarDataHora(c.data):""}</h3>
+            Tel: <b>${c.telefone||"-"}</b> | Nick: <b>${c.nick||"-"}</b> | Prazo: <b>${c.prazo?formatarData(c.prazo):"-"}</b><br>
+            ${c.descricao?`Descrição: ${c.descricao}<br>`:""}
+            ${c.extras&&c.extras.length?`<div>Custos Extras: <ul>${c.extras.map(e=>`<li>${e.nome}: R$ ${Number(e.valor).toFixed(2)}</li>`).join('')}</ul></div>`:""}
+            <table>
+              <tr><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Total</th></tr>
+              ${
+                c.itens.map(item=>`
+                  <tr>
+                    <td>${item.nome}</td>
+                    <td>${item.qtd}</td>
+                    <td>R$ ${Number(item.preco).toFixed(2)}</td>
+                    <td>R$ ${(item.qtd*item.preco).toFixed(2)}</td>
+                  </tr>
+                `).join("")
+              }
+            </table>
+            <div class="total-geral">Total desta compra: R$ ${(c.total||0).toFixed(2)}</div>
+          </div>
+        `).join("")
+        : `<div style="color:#888;">Nenhuma compra ainda.</div>`
+      }
+    </div>`;
+  }
+  // PAINEL ADMINISTRATIVO
+  if(abaAtual==="admin" && usuarioLogado && usuarioLogado.admin) {
+    let somaVendas = compras.reduce((t,c)=>t+(c.total||0),0);
+    html += `<div class="admin-panel">
+      <div class="total-ganhos">Total ganho em todas vendas: R$ ${somaVendas.toFixed(2)}</div>
+      <table>
+        <tr><th>#</th><th>Usuário</th><th>Nick</th><th>Tel</th><th>Total</th><th>Data</th></tr>
+        ${
+          compras.map((c,i)=>`
+            <tr>
+              <td>${i+1}</td>
+              <td>${c.nome}</td>
+              <td>${c.nick||"-"}</td>
+              <td>${c.telefone||"-"}</td>
+              <td>R$ ${(c.total||0).toFixed(2)}</td>
+              <td>${c.data?formatarDataHora(c.data):""}</td>
+            </tr>
+          `).join("")
+        }
+      </table>
+    </div>`;
+  }
+  // USUÁRIOS ADMIN
+  if(abaAtual==="usuarios" && usuarioLogado && usuarioLogado.admin) {
+    html += `<div class="admin-panel">
+      <h3>Usuários Cadastrados</h3>
+      <table>
+        <tr><th>Usuário</th><th>Nome</th><th>Admin?</th><th>Remover</th></tr>
+        ${
+          users.map((u,i)=>`
+            <tr>
+              <td>${u.usuario}</td>
+              <td>${u.nome}</td>
+              <td>${u.admin?"Sim":"Não"}</td>
+              <td>${!u.admin?`<button class="btn" style="background:#b81f2e;" onclick="delUser(${i})">&times;</button>`:""}</td>
+            </tr>
+          `).join("")
+        }
+      </table>
+      <form onsubmit="addAdmin(event)">
+        <input id="admNome" placeholder="Nome" required>
+        <input id="admUsuario" placeholder="Usuário" required>
+        <input id="admSenha" type="password" placeholder="Senha" required>
+        <button class="btn" type="submit">Cadastrar Admin</button>
+      </form>
+    </div>`;
+  }
+  document.getElementById("areaConteudo").innerHTML = html;
+  renderMenu();
+  erro && (document.getElementById("erroMsgBox").innerHTML = `<div class="erro-msg">${erro}</div>`);
+  ok && (document.getElementById("erroMsgBox").innerHTML = `<div class="ok-msg">${ok}</div>`);
+  if(abaAtual==="finalizar") exibirExtras();
+}
+
+// ================================
+// CARRINHO - ALTERAÇÃO DE QTD
+// ================================
+function mudaQtd(i,v) {
+  carrinho[i]=parseInt(v)||0;
+  renderAba();
+}
+function gotoFinalizar() {
+  if(carrinho.reduce((a,b)=>a+b,0)===0) {
+    erro = "Selecione pelo menos um produto!";
+    renderAba();
+    return;
+  }
+  // Reset
+  finalizar = {telefone:"", nick:"", descricao:"", prazo:"", extras:[]};
+  erro = ""; ok = "";
+  abaAtual="finalizar";
+  renderAba();
+}
+
+// ================================
+// FINALIZAR PEDIDO - CAMPOS EXTRAS
+// ================================
+function maskTelefone(el){
+  let v = el.value.replace(/\D/g,"").slice(0,11);
+  if(v.length>2) v = v.slice(0,2) + '-' + v.slice(2);
+  if(v.length>8) v = v.slice(0,8) + '-' + v.slice(8);
+  el.value = v;
+}
+function addExtra() {
+  let n = document.getElementById("extraNome").value.trim();
+  let v = parseFloat(document.getElementById("extraValor").value);
+  if(!n || isNaN(v)) return;
+  finalizar.extras.push({nome:n, valor:v});
+  document.getElementById("extraNome").value = "";
+  document.getElementById("extraValor").value = "";
+  exibirExtras();
+  atualizaFinalTotal();
+}
+function exibirExtras(){
+  let html = finalizar.extras.length?("<ul>"+finalizar.extras.map((e,idx)=>`<li>${e.nome}: R$ ${Number(e.valor).toFixed(2)} <a href='#' style='color:#e82f4a;font-size:1.1em" onclick="removerExtra(${idx});return false;">✖</a></li>`).join("")+"</ul>"):"";
+  document.getElementById("finalExtraList").innerHTML = html;
+}
+function removerExtra(idx){
+  finalizar.extras.splice(idx,1); exibirExtras(); atualizaFinalTotal();
+}
+function atualizaFinalTotal(){
+  let total = produtos.reduce((s,p,i)=>s+(p.preco*(carrinho[i]||0)),0) + (finalizar.extras||[]).reduce((s,e)=>s+Number(e.valor),0);
+  document.getElementById("final_total").textContent = "Total: R$ "+total.toFixed(2);
+}
+function finalizaPedido(e) {
+  e.preventDefault();
+  let tel = document.getElementById("finalTel").value.trim();
+  let nick = document.getElementById("finalNick").value.trim();
+  let desc = document.getElementById("finalDesc").value.trim();
+  let prazo = document.getElementById("finalPrazo").value;
+  let telOk = /^(\d{2})-(\d{4,5})-(\d{4})$/.test(tel);
+  if(!telOk) { erro = "Telefone obrigatório no formato 27-9908-7927"; renderAba(); return; }
+  if(!nick) { erro = "Preencha o nick!"; renderAba(); return; }
+  finalizar.telefone=tel;
+  finalizar.nick=nick;
+  finalizar.descricao=desc;
+  finalizar.prazo=prazo;
+  erro="";
+  if(!usuarioLogado) { abaAtual="login";renderAba();return;}
+  salvaCompraLogada();
+}
+function salvaCompraLogada() {
+  let itens = produtos.map((p,i)=>({nome:p.nome, preco:p.preco, qtd:carrinho[i]})).filter(p=>p.qtd>0);
+  let total = itens.reduce((s,p)=>s+(p.qtd*p.preco),0) + (finalizar.extras||[]).reduce((s,e)=>s+Number(e.valor),0);
+  compras.push({
+    usuario: usuarioLogado.usuario,
+    nome: usuarioLogado.nome,
+    itens: JSON.parse(JSON.stringify(itens)),
+    extras: JSON.parse(JSON.stringify(finalizar.extras)),
+    total,
+    data: new Date().toISOString(),
+    telefone: finalizar.telefone,
+    nick: finalizar.nick,
+    descricao: finalizar.descricao,
+    prazo: finalizar.prazo
+  });
+  salvarLocal();
+  carrinho = produtos.map(()=>0);
+  finalizar = {telefone:"", nick:"", descricao:"", prazo:"", extras:[]};
+  abaAtual = "carrinho";
+  erro=""; ok="Compra registrada!";
+  renderAba();
+}
+
+// ================================
+// LOGIN/CADASTRO E USUÁRIO
+// ================================
+function loginCadastro(e) {
+  e.preventDefault();
+  let usuario = document.getElementById("loginUsuario").value.trim().toLowerCase();
+  let senha = document.getElementById("loginSenha").value;
+  let user = users.find(u=>u.usuario===usuario && u.senha===senha);
+  if(user) {
+    usuarioLogado = user; erro=""; abaAtual="carrinho";ok="Login realizado!"; renderAba(); return;
+  }
+  // Cadastro
+  if(users.find(u=>u.usuario===usuario)) {
+    erro = "Senha incorreta!";
+    renderAba(); return;
+  }
+  let nome = usuario;
+  users.push({nome, usuario, senha, admin:false});
+  usuarioLogado = users[users.length-1];
+  salvarLocal();
+  erro=""; abaAtual="carrinho";ok="Conta criada!"; renderAba();
+}
+function logout() { usuarioLogado = null; erro=""; ok=""; abaAtual="carrinho"; renderAba(); }
+function delUser(i){
+  if(confirm("Excluir este usuário?")){users.splice(i,1);salvarLocal();renderAba();}
+}
+function addAdmin(e){
+  e.preventDefault();
+  let nome = document.getElementById("admNome").value.trim();
+  let usuario = document.getElementById("admUsuario").value.trim().toLowerCase();
+  let senha = document.getElementById("admSenha").value;
+  if(users.find(u=>u.usuario===usuario)){erro="Usuário já existe!";renderAba();return;}
+  users.push({nome,usuario,senha,admin:true});
+  salvarLocal();
+  erro="";renderAba();
+}
+// ================================
+// FUNÇÕES DE UTILIDADE
+// ================================
+function salvarLocal() {
+  localStorage.setItem("users_v3", JSON.stringify(users));
+  localStorage.setItem("compras_v3", JSON.stringify(compras));
+}
+function formatarDataHora(str){
+  if(!str) return "";
+  let d = new Date(str);
+  if(isNaN(d)) return str;
+  return d.toLocaleDateString('pt-BR')+" "+d.toLocaleTimeString('pt-BR').slice(0,5);
+}
+function formatarData(str){
+  if(!str) return "";
+  let d = new Date(str);
+  if(isNaN(d)) return str;
+  return d.toLocaleDateString('pt-BR');
+}
+// ================================
+// EXPOE PARA HTML
+// ================================
+window.mudaQtd = mudaQtd;
+window.gotoFinalizar = gotoFinalizar;
+window.finalizaPedido = finalizaPedido;
+window.maskTelefone = maskTelefone;
+window.addExtra = addExtra;
+window.removerExtra = removerExtra;
+window.loginCadastro = loginCadastro;
+window.delUser = delUser;
+window.addAdmin = addAdmin;
+// ================================
+// INICIALIZA
+// ================================
+renderAba();
+</script>
+</body>
+</html>
